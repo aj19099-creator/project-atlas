@@ -14,3 +14,13 @@ Evidence-based adaptive endurance and resistance training platform. Single-file 
 
 Anyone can use the app with their own profile, or generate a plan from their own dates and volume.
 Not medical advice.
+
+## Oura relay (one-time, free)
+Oura's API doesn't accept requests straight from a web page, so a tiny Cloudflare Worker passes them along. It's read-only and stores nothing.
+1. Sign up at dash.cloudflare.com (free).
+2. Go to **Workers & Pages → Create → Create Worker**, name it `atlas-oura`, then click **Deploy**.
+3. Click **Edit code**, replace everything with the contents of [`oura-relay/worker.js`](oura-relay/worker.js), and click **Deploy**.
+4. Copy the worker's URL (`https://atlas-oura.<you>.workers.dev`) into Atlas → **Settings & sync → Oura → Relay URL**.
+5. Enter your Oura Client ID, tap **Connect Oura** and approve. After that, tap **Sync Oura** any time.
+
+If you host Atlas somewhere else, add that site's address to `ORIGINS` at the top of `worker.js`.
