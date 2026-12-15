@@ -1,6 +1,6 @@
-# Atlas Training
+# project-atlas
 
-Single-file web app for periodized marathon and off-season training: a running plan, a strength plan for each phase, weekly check-ins that adjust the next week's load, and Strava and Oura sync. There's no build step and no server. Data stays in each user's browser.
+Evidence-based adaptive endurance and resistance training platform. Single-file web app for periodized marathon and off-season training: a running plan, a strength plan for each phase, weekly check-ins that adjust the next week's load, and Strava and Oura sync.
 
 ## Deploy (GitHub Pages)
 1. Push this repo to GitHub.
