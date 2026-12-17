@@ -188,7 +188,7 @@ async function ouraSync(){try{const e=new Date(),r=await fetch(`${(S.oura.relay|
  S.oura.sum={hrv7:avg(l7,'average_hrv'),hrv60:avg(d,'average_hrv'),rhr7:avg(l7,'lowest_heart_rate'),rhr60:avg(d,'lowest_heart_rate'),sl7:s7&&s7/3600,at:iso(e)};save();render();msg('Oura synced')}
  catch(e){alert(e.message+'. Check the relay URL in Settings, or enter HRV / resting HR / sleep by hand in Check-in.')}}
 
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 render();pull();
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
 if(q.get('state')==='strava'){history.replaceState(null,'',RU);q.get('code')?stravaTok({code:q.get('code'),grant_type:'authorization_code'}).then(stravaSync).catch(e=>alert(e.message)):alert('Strava connection cancelled.')}
