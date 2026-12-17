@@ -28,29 +28,26 @@ const RU=location.origin+location.pathname;
 
 // Project Atlas roadmap: [running minutes, Sunday (min or event), note, r=recovery/deload]
 const ATLAS=[[240,60],[270,70],[260,80],[210,60,'Optional smaller recovery week','r'],[280,90],[250,'5K','Personal 5 km time trial Sun Jan 17'],[300,100],[250,75,'Optional smaller recovery week','r'],[320,110],[340,120],[150,'HM','Strategic deload · Las Vegas Half Sun Feb 21 = controlled 21.1 km long run (race not in total)','r'],[280,100,'Load depends on recovery from the half'],[340,130],[360,140],[300,'10K','Personal 10 km time trial Sun Mar 21'],[380,150],[260,100,'Strategic deload','r'],[390,155],[410,165,'Provisional peak week'],[270,100,'Final taper'],[120,'M','Race week · OC Marathon Sun May 2 (race not in total)']];
-const DEF={name:'',mode:'marathon',preset:'atlas',start:'2026-12-07',race:'2027-05-02',raceName:'OC Marathon',goal:300,startMin:240,peakMin:410,taper:2,deload:4,z2lo:133,z2hi:152,rhr:56,clear:false};
+const DEF={name:'',mode:'marathon',preset:'atlas',start:'2026-12-07',race:'2027-05-02',raceName:'OC Marathon',goal:300,startMin:240,peakMin:410,taper:2,deload:4,z2lo:133,z2hi:152,rhr:56,clear:false,unit:'lb'};
 const MPS=['3×1 km','3×2 km','2×4 km','2×5 km','12 km continuous'];
 
-const STRNOTE='Lift after running on quality days (Tue/Thu) so easy days stay easy. RPE-based loads, never to failure. Swap any knee-provoking exercise. No plyometrics until running is consistently pain-free.';
+const STRNOTE='Lift after the run on the same day so easy days stay easy. Never to failure. Swap anything that aggravates knees or calves. Holds and planks: log seconds in the reps box.';
 const STR={
-'Development I':['Foundation · 2×/wk (Tue A, Thu B) · RPE 5–6',
- 'A: goblet squat 2×10 · Romanian deadlift 2×10 · DB bench press 2×10 · seated cable row 2×10 · standing calf raise 2×15 · plank 2×30″',
- 'B: low box step-up 2×8/leg · hip thrust 2×10 · lat pulldown 2×10 · DB shoulder press 2×10 · seated calf raise 2×15 · side plank 2×30″/side'],
-'Development II':['Max strength · 2×/wk · RPE 7–8, 2–3 reps in reserve',
- 'A: back or goblet squat 3×5–6 · Romanian deadlift 3×6 · DB bench 3×6–8 · row 3×8 · standing calf raise 3×8 heavy · plank 2×40″',
- 'B: step-up 3×6/leg · hip thrust 3×6–8 · pulldown 3×8 · shoulder press 3×8 · seated calf raise 3×10 · pogo hops 2×15 if tolerated'],
-'Development III':['Strength/power maintenance · 1–2×/wk · keep loads, cut sets · drop B in MP long-run weeks if fatigued',
- 'A: squat 2×4–5 · RDL 2×5 · bench 2×5 · row 2×6 · calf raise 2×8 · plank 2×30″',
- 'B: step-up 2×5/leg · hip thrust 2×6 · pogo hops 2×15 · low box jumps 2×5 · seated calf raise 2×10'],
-'Deload':['Deload week · 1 session · A only, 1–2 sets, RPE 5'],
-'Taper':['Taper · one short A session (half the sets, RPE 5) in the first taper week; nothing heavy in the final 7–10 days'],
 'Off-season':['Off-season strength block · 3×/wk (Mon/Wed/Fri after easy running) · running stays easy',
  'A: back squat 4×5 · RDL 3×6 · bench 3×6 · row 3×8 · calf raise 3×10 heavy',
  'B: split squat 3×6/leg · hip thrust 3×8 · pull-up or pulldown 3×6–8 · overhead press 3×6 · Copenhagen plank 2×20″',
  'C (power): pogo hops 3×15 · box jumps 3×5 · bounds 3×20 m · single-leg calf raise 3×12 · side plank 2×40″']};
 
+const RT={lower:['Tue','Lower Marathon Prep',[['2-to-1 front jump',3],['High-to-low woodchop',3,'A'],['Copenhagen plank',3,'A'],['Bulgarian split squat',3],['Single-leg RDL',3,'B'],['Seated calf raise',3,'B'],['Goblet squat',3],['Hip thrust',3]]],
+upper:['Thu','Upper Marathon Prep',[['Rotational med-ball slam',3,'A'],['Stability-ball dead bug',3,'A'],['Split-squat calf isometric hold',3],['Incline DB press (after 2 warm-up sets)',3],['Landmine T-bar row',3,'B'],['DB lateral raise',3,'B'],['Pec deck fly',3,'C'],['Lat pulldown',3,'C']]],
+full:['Fri','Full Body Marathon Prep',[['Split-squat isometric hold',3,'A'],['Hip flexor plank',3,'A'],['Leg press',3],['DB row',3],['Calf raise',3],['DB press',3],['Lying hamstring curl',3],['Hang clean & press',3]]]};
+const PH={'Development I':'Your plan · 3 sets as written · RPE 6–7 (2–3 reps in reserve), never to failure',
+'Development II':'Your plan · 3 sets · add load once every set hits the same reps at RPE 7 or less',
+'Development III':'Your plan · keep loads, 2–3 sets · in weeks with marathon-pace work on Sunday, skip leg press and hang clean on Friday',
+'Deload':'All three sessions at 2 sets, RPE 5–6 · skip jumps, slams and hang clean',
+'Taper':'First taper week: Upper and Full Body at 2 sets, skip Lower · race week: optional light Upper early in the week, nothing else'};
 let S=JSON.parse(localStorage.getItem(K)||'null')||{p:{},ov:{},logs:{},strava:{},oura:{},acts:[]},P=[],tab='week';
-S.p={...DEF,...S.p};
+S.p={...DEF,...S.p};S.lifts=S.lifts||[];
 const save=()=>localStorage.setItem(K,JSON.stringify(S)),msg=t=>{$('#msg').textContent=t;setTimeout(()=>$('#msg').textContent='',3000)};
 const st0=()=>day(S.p.mode!=='off'&&S.p.preset==='atlas'?'2026-12-07':S.p.start);
 const zones=()=>{const g=S.p.goal;return{easy:[g*35/30,g*41/30],tempo:[g*21/20,g*67/60],thr:[g*59/60,g*21/20]}};
@@ -79,8 +76,8 @@ function quality(w,i){const z=zones(),g=pace(S.p.goal),t=`${pace(z.tempo[1])}→
  return[tue,thu]}
 
 function days(w,i){const p=S.p,g=pace(p.goal),EV={'5K':['5 km time trial','15′ warm-up + strides · 5 km hard, even · 10–15′ cooldown',50],'10K':['10 km time trial','15′ warm-up · 10 km hard, even · 10–15′ cooldown',70],HM:['Half marathon (controlled long run)','Easy–steady, no all-out finish; not in weekly total',0],M:['RACE · '+p.raceName,`Even pacing from ${g}/km or slightly slower; not in weekly total`,0]},
- e=EV[w.long],sun=e?e[2]:w.long,s=split(w.min-sun,4),[tu,th]=quality(w,i);
- return[['Mon','Recovery run',s[0],'RPE 1–2, slower is fine',0],['Tue',tu[0],s[1],tu[1],tu[2]],['Wed','No run · mobility / isometrics','','',0],['Thu',th[0],s[2],th[1],th[2]],['Fri','Recovery run',s[3],'RPE 1–2',0],['Sat','Rest','','',0],
+ e=EV[w.long],sun=e?e[2]:w.long,s=split(w.min-sun,4),[tu,th]=quality(w,i),sx=w.ph==='Off-season'?{}:w.long==='M'?{Thu:' · Upper (optional, light)'}:w.ph==='Taper'?{Thu:' · Upper',Fri:' · Full Body (2 sets)'}:{Tue:' · Lower',Thu:' · Upper',Fri:' · Full Body'};
+ return[['Mon','Recovery run',s[0],'RPE 1–2, slower is fine',0],['Tue',tu[0]+(sx.Tue||''),s[1],tu[1],tu[2]],['Wed','No run · mobility / isometrics','','',0],['Thu',th[0]+(sx.Thu||''),s[2],th[1],th[2]],['Fri','Recovery run'+(sx.Fri||''),s[3],'RPE 1–2',0],['Sat','Rest','','',0],
   ['Sun',e?e[0]:'Long run'+(w.mp?' with MP':''),e?(e[2]?'≈'+e[2]:''):sun,e?e[1]:w.mp?`Easy, with ${w.mp} @ ${g}/km in the second half (optional stage; drop it if not recovered)`:'Easy aerobic, RPE 2–3',e?+(w.long!=='HM'):+!!w.mp]]}
 
 function cw(){const k=Math.floor(Math.round((new Date().setHours(0,0,0,0)-st0())/D)/7);return S.p.mode==='off'?(k%4+4)%4+1:Math.min(Math.max(k+1,1),P.length)}
@@ -105,7 +102,10 @@ function adjust(n){const L=S.logs[n];if(!L||L.done==null)return null;const w=P[n
  return{next,nn:nx.n,flags:fl,msg:m}}
 
 const dayTable=w=>`<table><tr><th>Day</th><th>Session</th><th class="num">Min</th><th>Details</th></tr>${w.days.map(d=>`<tr><td>${d[0]}</td><td>${esc(d[1])}${d[4]&&!S.p.clear?' *':''}</td><td class="num">${d[2]}</td><td class="mut">${esc(d[3])}</td></tr>`).join('')}</table>`;
-const strHTML=k=>{const[h,...r]=STR[k];return`<p><b>${h}</b></p><ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul>`};
+const hold=e=>/hold|plank/i.test(e),lastSets=e=>{for(let i=S.lifts.length-1;i>=0;i--){const x=S.lifts[i].sets[e];if(x&&x.length)return x}return null};
+const fmtSets=(e,x)=>x.map(([w,r])=>(w?w+'×':'')+r+(hold(e)?'s':'')).join(', ')+(x.some(y=>y[0])?' '+S.p.unit:'');
+const rtHTML=k=>{const[d,n,ex]=RT[k];return`<h2 style="margin-top:16px">${d} · ${n}</h2><ol>${ex.map(([e,c,g])=>{const l=lastSets(e);return`<li>${g?`<span class="mut">Superset ${g} · </span>`:''}${esc(e)} · ${c} sets${l?` <span class="mut">· last ${fmtSets(e,l)}</span>`:''}</li>`}).join('')}</ol><button class="b s" onclick="S.lr='${k}';tab='log';render()">Log ${n.split(' ')[0]} session</button>`};
+const strHTML=k=>PH[k]?`<p><b>${PH[k]}</b></p>${Object.keys(RT).map(rtHTML).join('')}`:(([h,...r])=>`<p><b>${h}</b></p><ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul>`)(STR[k]);
 function zoneHTML(){const z=zones(),r=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`,R=x=>pace(x[0])+'–'+pace(x[1])+'/km';
  return`<table><tr><th>Session</th><th>Pace</th><th>RPE</th></tr>${r('Recovery','as slow as needed','1–2')+r('Easy / long',R(z.easy)+' or slower','2–3')+r('Tempo',R(z.tempo)+' · start at '+pace(z.tempo[1]),'5–6')+r('Threshold',R(z.thr)+' · start at '+pace(z.thr[1]),'7–8')+r('Marathon pace',pace(S.p.goal)+'/km','controlled')}</table><p class="mut">HR zone 2: ${S.p.z2lo}–${S.p.z2hi} bpm. Provisional guardrails from goal pace, not measured thresholds; RPE and HR take precedence.</p>`}
 function ttHTML(w,L){const d={'5K':5,'10K':10,HM:21.0975}[w.long];if(!d||!L.tt)return'';const t=L.tt.split(':').reduce((a,b)=>a*60+(+b),0);if(!(t>0))return'';const pr=t*(42.195/d)**1.06,mp=pr/42.195;
@@ -119,13 +119,21 @@ week(){const w=P[cw()-1],runs=[...S.acts].sort((a,b)=>a.d<b.d?1:-1).slice(0,7);
 plan(){let t=0;const c=cw(),SU={'5K':'5K trial','10K':'10K trial',HM:'Half (long run)',M:'Race'};
  return`<div class="card"><h2>Periodized plan</h2><p class="mut">Edit any week's minutes to adjust it; the long run scales with it. Race time is excluded from totals; time trials are included. <button class="b s" onclick="S.ov={};save();render()">Reset edits</button></p><table><tr><th>Wk</th><th>Start</th><th>Phase</th><th class="num">Min</th><th>Sunday</th><th class="num">Done</th><th>Notes</th></tr>${P.map(w=>{t+=w.min;const L=S.logs[w.n]||{};
  return`<tr class="${w.n===c?'cur':''}"><td>${w.n}</td><td>${w.start?fmtD(w.start):''}</td><td>${w.ph}${w.dl?' · deload':''}</td><td class="num"><input class="min" type="number" step="5" min="0" value="${w.min}" onchange="setOv(${w.n},this.value)"></td><td>${typeof w.long==='number'?w.long+' min'+(w.mp?' · MP '+w.mp:''):SU[w.long]}</td><td class="num">${L.done??''}</td><td class="mut">${esc(w.note)}</td></tr>`}).join('')}<tr><th colspan="3">Total</th><th class="num">${t}</th><th colspan="3"></th></tr></table></div>`},
-str(){return`<div class="card"><p class="mut">${STRNOTE}</p></div>`+Object.keys(STR).map(k=>`<div class="card"><h2>${k}</h2>${strHTML(k)}</div>`).join('')},
+str(){const pr={};S.lifts.forEach(l=>Object.entries(l.sets).forEach(([e,x])=>x.forEach(([w,r])=>{const v=hold(e)?r:w>0&&r<=15?w*(1+r/30):0;if(v>(pr[e]||0))pr[e]=v})));
+ return`<div class="card"><h2>Your routines</h2><p class="mut">${STRNOTE}</p>${Object.keys(RT).map(rtHTML).join('')}</div>
+ <div class="card"><h2>By phase</h2><ul>${Object.entries(PH).map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join('')}</ul></div>
+ ${Object.keys(pr).length?`<div class="card"><h2>Progress</h2><table><tr><th>Exercise</th><th>Last</th><th class="num">Best</th></tr>${Object.keys(pr).map(e=>`<tr><td>${esc(e)}</td><td class="mut">${fmtSets(e,lastSets(e))}</td><td class="num">${hold(e)?Math.round(pr[e])+' s':Math.round(pr[e])+' '+S.p.unit+' e1RM'}</td></tr>`).join('')}</table><p class="mut">e1RM = estimated one-rep max (Epley) from sets of 15 reps or fewer; a trend marker, not a target.</p></div>`:''}
+ ${S.lifts.length?`<div class="card"><h2>Logged sessions</h2><table>${S.lifts.map((l,i)=>[l,i]).reverse().slice(0,12).map(([l,i])=>`<tr><td>${l.d}</td><td>${RT[l.r]?RT[l.r][1]:esc(l.r)}</td><td class="num">${Object.keys(l.sets).length} exercises</td><td><button class="b s" onclick="if(confirm('Delete this session?')){S.lifts.splice(${i},1);save();render()}">Delete</button></td></tr>`).join('')}</table></div>`:''}
+ <div class="card"><h2>Off-season</h2>${strHTML('Off-season')}</div>`},
+log(){const k=RT[S.lr]?S.lr:'lower',[,n,ex]=RT[k];return`<div class="card"><h2>Log · ${n}</h2><label style="max-width:220px">Date<input id="ld" type="date" value="${iso(new Date())}"></label><p class="mut">Weight in ${S.p.unit} (blank = bodyweight). Holds and planks: seconds in the reps box. Pre-filled from last time; leave reps blank for sets you skipped.</p>
+ <table><tr><th>Exercise</th><th class="num">Set</th><th>Weight</th><th>Reps / sec</th></tr>${ex.map(([e,c],i)=>{const l=lastSets(e)||[];return[...Array(c)].map((_,j)=>`<tr><td>${j?'':esc(e)}</td><td class="num">${j+1}</td><td><input class="min" type="number" step="any" min="0" data-e="${i}" data-s="${j}" data-f="0" value="${l[j]&&l[j][0]?l[j][0]:''}"></td><td><input class="min" type="number" step="1" min="0" data-e="${i}" data-s="${j}" data-f="1" value="${l[j]?l[j][1]:''}"></td></tr>`).join('')}).join('')}</table>
+ <p><button class="b" onclick="saveLift('${k}')">Save session</button> <button class="b s" onclick="tab='str';render()">Cancel</button></p></div>`},
 check(){const n=Math.min(+(S.ck||cw()),P.length),w=P[n-1],L=S.logs[n]||{},o=S.oura.sum||{},now=n===cw(),r=adjust(n),f=(k,l,v)=>`<label>${l}<input data-c="${k}" type="number" step="any" value="${v??''}"></label>`,cb=(k,l)=>`<label style="display:inline-block;margin-right:16px"><input style="width:auto" type="checkbox" data-c="${k}" ${L[k]?'checked':''}> ${l}</label>`;
  return`<div class="card"><h2>Weekly check-in</h2><label>Week<select onchange="S.ck=this.value;render()">${P.map(x=>`<option value="${x.n}" ${x.n===n?'selected':''}>Week ${x.n}${x.start?' · '+fmtD(x.start):''} (${x.min} min)</option>`).join('')}</select></label>
  <div class="grid" style="margin:10px 0">${f('done','Running minutes done',L.done)+f('rpe','Avg easy-run RPE (0–10)',L.rpe)+f('hrv','HRV 7-day avg (ms)',L.hrv??(now?r1(o.hrv7):null))+f('hrvb','HRV baseline (ms)',L.hrvb??r1(o.hrv60))+f('rhr','Resting HR 7-day avg',L.rhr??(now?r1(o.rhr7):null))+f('rhrb','Resting HR baseline',L.rhrb??r1(o.rhr60)??S.p.rhr)+f('sleep','Sleep avg (h)',L.sleep??(now?r1(o.sl7):null))+f('pain','Worst pain / niggle (0–10)',L.pain)}${/K|HM/.test(w.long)?`<label>Trial/race result (h:mm:ss or mm:ss)<input data-c="tt" value="${esc(L.tt)}"></label>`:''}</div>
- <p>${cb('ill','Ill (fever, chest cold, flu)')+cb('chest','Chest pain/tightness, dizziness or unusual breathlessness')}</p><button class="b" onclick="saveCk(${n})">Save & evaluate</button></div>
+ <p>${cb('ill','Ill (fever, chest cold, flu)')+cb('chest','Chest pain/tightness, dizziness or unusual breathlessness')}</p>${w.start?`<p class="mut">Strength sessions logged this week: ${S.lifts.filter(l=>l.d>=iso(w.start)&&l.d<=iso(addD(w.start,6))).length} of 3</p>`:''}<button class="b" onclick="saveCk(${n})">Save & evaluate</button></div>
  ${r?`<div class="card"><h2>Recommendation</h2><p>${r.flags.length?'<span class="warn">Flags: '+r.flags.map(esc).join(' · ')+'</span>':'<span class="ok">No warning flags</span>'}</p><p>${r.msg}</p>${r.next!=null?`<p>Week ${r.nn}: <b>${r.next} min</b> (currently ${P[r.nn-1].min})</p><button class="b" onclick="setOv(${r.nn},${r.next})">Apply to week ${r.nn}</button>`:''}</div>`:''}${ttHTML(w,L)}`},
-set(){const p=S.p,F=[['name','Your name','text'],['mode','Mode','sel:marathon=Marathon prep,off=Off-season'],['preset','Plan source','sel:atlas=Project Atlas roadmap,custom=Generate from dates & volume'],['start','Start date (a Monday)','date'],['race','Race date','date'],['raceName','Race name','text'],['goal','Goal marathon pace, sec/km (300 = 5:00)','number'],['startMin','Starting weekly minutes','number'],['peakMin','Peak weekly minutes','number'],['taper','Taper weeks (0–3)','number'],['deload','Deload every N weeks','number'],['z2lo','HR zone 2 low','number'],['z2hi','HR zone 2 high','number'],['rhr','Resting HR','number'],['clear','Medically cleared for hard sessions','check']];
+set(){const p=S.p,F=[['name','Your name','text'],['mode','Mode','sel:marathon=Marathon prep,off=Off-season'],['preset','Plan source','sel:atlas=Project Atlas roadmap,custom=Generate from dates & volume'],['start','Start date (a Monday)','date'],['race','Race date','date'],['raceName','Race name','text'],['goal','Goal marathon pace, sec/km (300 = 5:00)','number'],['startMin','Starting weekly minutes','number'],['peakMin','Peak weekly minutes','number'],['taper','Taper weeks (0–3)','number'],['deload','Deload every N weeks','number'],['z2lo','HR zone 2 low','number'],['z2hi','HR zone 2 high','number'],['rhr','Resting HR','number'],['unit','Weight unit','sel:lb=lb,kg=kg'],['clear','Medically cleared for hard sessions','check']];
  const inp=([k,l,t])=>t==='check'?`<label><input style="width:auto" type="checkbox" data-k="${k}" ${p[k]?'checked':''}> ${l}</label>`:t.startsWith('sel:')?`<label>${l}<select data-k="${k}">${t.slice(4).split(',').map(o=>{const[v,x]=o.split('=');return`<option value="${v}" ${p[k]===v?'selected':''}>${x}</option>`}).join('')}</select></label>`:`<label>${l}<input data-k="${k}" type="${t}" value="${esc(p[k])}"></label>`;
  return`<div class="card"><h2>Profile & plan</h2><div class="grid">${F.map(inp).join('')}</div><p class="mut">The Project Atlas roadmap uses its fixed dates and volumes (Dec 7, 2026 – May 2, 2027); start/race/volume fields apply to generated plans and off-season. Saving clears manual week edits (check-ins are kept).</p><button class="b" onclick="saveP()">Save</button></div>
  <div class="card"><h2>Strava (works for COROS)</h2><p class="mut">COROS has no open API, so turn on COROS app → Profile → Settings → Third-party apps → Strava, and runs flow in from there. Create your own API app at strava.com/settings/api with Authorization Callback Domain <b>${esc(location.hostname||'localhost')}</b>. Your secret is stored only in this browser.</p><div class="grid"><label>Client ID<input id="sid" value="${esc(S.strava.id)}"></label><label>Client Secret<input id="ssec" type="password" value="${esc(S.strava.secret)}"></label></div><p><button class="b" onclick="S.strava.id=$('#sid').value.trim();S.strava.secret=$('#ssec').value.trim();save();stravaSync()">${S.strava.rt?'Sync runs':'Connect Strava'}</button> <span class="mut">${S.acts.length?S.acts.length+' runs loaded':''}</span></p></div>
@@ -144,6 +152,8 @@ method(){return`<div class="card"><h2>How the plan is built</h2><ul>
 
 function render(){P=plan();if(!P.length)return;$('#nav').innerHTML=[['week','This week'],['plan','Plan'],['str','Strength'],['check','Check-in'],['set','Settings & sync'],['method','Method']].map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
  $('#app').innerHTML=(S.p.clear?'':`<div class="card banner"><b>Medical clearance not confirmed.</b> <span class="mut">Chest tightness was flagged earlier. Keep runs easy and skip sessions marked * until a clinician clears you, then tick “Medically cleared” in Settings.</span></div>`)+V[tab]()}
+function saveLift(k){const ex=RT[k][2],sets={};document.querySelectorAll('[data-f="1"]').forEach(r=>{const reps=+r.value;if(r.value===''||!(reps>0))return;const w=document.querySelector(`[data-e="${r.dataset.e}"][data-s="${r.dataset.s}"][data-f="0"]`).value,e=ex[+r.dataset.e][0];(sets[e]=sets[e]||[]).push([w===''?0:+w,reps])});
+ if(!Object.keys(sets).length)return alert('Enter reps for at least one set.');S.lifts.push({d:$('#ld').value||iso(new Date()),r:k,sets});S.lifts.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);save();tab='str';render();msg('Session saved')}
 function setOv(n,v){v=Math.round(+v);if(v>=0)S.ov[n]=v;save();render()}
 function saveCk(n){const L=S.logs[n]=S.logs[n]||{};document.querySelectorAll('[data-c]').forEach(e=>{const k=e.dataset.c;L[k]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value===''?null:+e.value):e.value.trim()});save();render();msg('Saved')}
 function saveP(){const p={...S.p};document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;p[k]=e.type==='checkbox'?e.checked:e.type==='number'?+e.value:e.value});
@@ -152,7 +162,7 @@ function saveP(){const p={...S.p};document.querySelectorAll('[data-k]').forEach(
  if(p.mode==='off'&&!p.start)return alert('Set a start date.');
  S.p=p;S.ov={};delete S.ck;save();render();msg('Saved')}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='atlas-training.json';a.click()}
-function imp(f){f.text().then(t=>{const x=JSON.parse(t);if(!x.p)throw 0;S=x;S.p={...DEF,...S.p};save();render();msg('Imported')}).catch(()=>alert('Not a valid Atlas export.'))}
+function imp(f){f.text().then(t=>{const x=JSON.parse(t);if(!x.p)throw 0;S=x;S.p={...DEF,...S.p};S.lifts=S.lifts||[];save();render();msg('Imported')}).catch(()=>alert('Not a valid Atlas export.'))}
 
 // Strava (OAuth code flow; each user uses their own API app)
 function stravaAuth(){if(!S.strava.id||!S.strava.secret)return alert('Enter your Strava Client ID and Secret first.');location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(S.strava.id)}&redirect_uri=${encodeURIComponent(RU)}&response_type=code&approval_prompt=auto&scope=activity:read_all&state=strava`}
