@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>Atlas Training</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1420"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Atlas"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>Atlas Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Rubik:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1420;--raised:#161e2e;--shell:rgba(47,58,79,.5);--fg:#e9eef7;--mut:#94a0b4;--line:rgba(233,238,247,.12);--acc:#4fc3b5;--warn:#ff8a7a;--ok:#4fc3b5}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 Rubik,system-ui,sans-serif;color:var(--fg);background:radial-gradient(1200px 600px at 15% -10%,rgba(79,195,181,.10),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(120,140,200,.08),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Rubik,system-ui,sans-serif;color:var(--fg);background:radial-gradient(1200px 600px at 15% -10%,rgba(79,195,181,.10),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(120,140,200,.08),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh;padding-top:env(safe-area-inset-top)}
 header{position:sticky;top:12px;z-index:5;max-width:980px;margin:12px auto 0;padding:10px 12px 10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(22,30,46,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px}
 h1,h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}h1{font-size:17px;margin:0}h1 span{color:var(--acc)}
 nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}nav button{border:0;background:none;color:var(--mut);padding:6px 12px;border-radius:999px;cursor:pointer;font:500 14px Rubik,sans-serif}nav button:hover{color:var(--fg)}nav button.on{background:var(--fg);color:var(--bg)}
@@ -182,6 +182,7 @@ async function ouraSync(){try{const e=new Date(),r=await fetch(`${(S.oura.relay|
  S.oura.sum={hrv7:avg(l7,'average_hrv'),hrv60:avg(d,'average_hrv'),rhr7:avg(l7,'lowest_heart_rate'),rhr60:avg(d,'lowest_heart_rate'),sl7:s7&&s7/3600,at:iso(e)};save();render();msg('Oura synced')}
  catch(e){alert(e.message+'. Check the relay URL in Settings, or enter HRV / resting HR / sleep by hand in Check-in.')}}
 
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 render();
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
 if(q.get('state')==='strava'){history.replaceState(null,'',RU);q.get('code')?stravaTok({code:q.get('code'),grant_type:'authorization_code'}).then(stravaSync).catch(e=>alert(e.message)):alert('Strava connection cancelled.')}
