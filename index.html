@@ -27,11 +27,11 @@ const pace=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart
 const RU=location.origin+location.pathname;
 
 // Project Atlas roadmap: [running minutes, Sunday (min or event), note, r=recovery/deload]
-const ATLAS=[[240,60],[270,70],[260,80],[210,60,'Optional smaller recovery week','r'],[280,90],[280,80,'5 km time trial Sun Jan 17, finished as an easy long run','','5K'],[300,100],[250,75,'Optional smaller recovery week','r'],[320,110],[340,120],[150,'HM','Strategic deload · Las Vegas Half Sun Feb 21 = controlled 21.1 km long run (race not in total)','r'],[280,100,'Load depends on recovery from the half'],[340,130],[360,140],[340,110,'10 km time trial Sun Mar 21, finished as an easy long run','','10K'],[380,150],[260,100,'Strategic deload','r'],[390,155],[410,165,'Provisional peak week'],[240,90,'Final taper (≈40% below peak)'],[120,'M','Race week · OC Marathon Sun May 2 (race not in total)']];
+const ATLAS=[[240,60],[270,70],[300,80,'Build'],[330,90,'Build · only if knee pain stays ≤3/10 and settles overnight'],[240,60,'Deload · less volume, first short threshold','r'],[280,80,'5 km time trial Sun Jan 17, finished as an easy long run','','5K'],[300,100],[250,75,'Optional smaller recovery week','r'],[320,110],[340,120],[150,'HM','Strategic deload · Las Vegas Half Sun Feb 21 = controlled 21.1 km long run (race not in total)','r'],[280,100,'Load depends on recovery from the half'],[340,130],[360,140],[340,110,'10 km time trial Sun Mar 21, finished as an easy long run','','10K'],[380,150],[260,100,'Strategic deload','r'],[390,155],[410,165,'Provisional peak week'],[240,90,'Final taper (≈40% below peak)'],[120,'M','Race week · OC Marathon Sun May 2 (race not in total)']];
 const DEF={name:'',mode:'marathon',preset:'atlas',start:'2026-12-07',race:'2027-05-02',raceName:'OC Marathon',goal:300,startMin:240,peakMin:410,taper:2,deload:4,z2lo:133,z2hi:152,rhr:56,clear:false,unit:'lb',thr:0};
 const MPS=['3×1 km','3×2 km','2×4 km','2×5 km','12 km continuous'];
 
-const STRNOTE='Lift after the run on the same day so easy days stay easy. Never to failure. Swap anything that aggravates knees or calves. Holds and planks: log seconds in the reps box.';
+const STRNOTE='On Tue and Fri, run first and lift after; Thursday is lifting only. Never to failure. Swap anything that aggravates knees or calves. Holds and planks: log seconds in the reps box.';
 const STR={
 'Off-season':['Off-season strength block · 3×/wk (Mon/Wed/Fri after easy running) · running stays easy',
  'A: back squat 4×5 · RDL 3×6 · bench 3×6 · row 3×8 · calf raise 3×10 heavy',
@@ -72,16 +72,17 @@ function plan(){const p=S.p,st=st0();let W=[];
 function quality(w,i){const z=zones(),g=pace(S.p.goal),t=`${pace(z.tempo[1])}→${pace(z.tempo[0])}/km`,th=`${pace(z.thr[1])}→${pace(z.thr[0])}/km`,E=['Easy run','RPE 2–3',0],ES=['Easy + strides','RPE 2–3, then 6×20″ relaxed strides',0];
  if(w.ph==='Off-season')return[ES,['Hills','8×30″ uphill strong (RPE 7), jog down',1]];
  if(w.ph==='Taper')return w.long==='M'?[ES,['Easy + MP touch',`15′ easy · 3×1 km @ ${g}/km · easy`,1]]:[ES,['MP touch',`20′ easy · 2×10′ @ ${g}/km · easy`,1]];
+ if(w.dl&&S.p.preset==='atlas'&&i===4)return[E,['Threshold (intro)',`2×6′ @ ${th}, 3′ easy jog between, inside easy warm-up/cooldown`,1]];
  if(w.dl)return[ES,E];
  if(i===0)return[E,E];
  if(i===1)return[['Easy (optional tempo)',`Only if recovered: 20′ easy + 10′ tempo starting ${pace(z.tempo[1])}/km + 20′ easy`,1],E];
- const Ph=w.ph,tue=w.mp?E:['Tempo',(Ph==='Development I'?'15–25′':'25–35′')+` @ ${t} inside easy warm-up/cooldown`,1],
-  thu=typeof w.long==='string'||w.tt?E:['Threshold',(Ph==='Development I'?'3×8′':Ph==='Development II'?'4×8′ → 3×12′':'2×15′')+` @ ${th}, 2–3′ jog`,1];
+ const Ph=w.ph,tue=w.mp?E:['Tempo',(i===2?'10–15′':i===3?'15–20′':Ph==='Development I'?'15–25′':'25–35′')+` @ ${t} inside easy warm-up/cooldown`,1],
+  thu=typeof w.long==='string'||w.tt||i<4?E:['Threshold',(Ph==='Development I'?'3×8′':Ph==='Development II'?'4×8′ → 3×12′':'2×15′')+` @ ${th}, 2–3′ jog`,1];
  return[tue,thu]}
 
 function days(w,i){const p=S.p,g=pace(p.goal),EV={'5K':['5 km time trial + easy long run','15′ warm-up + strides · 5 km hard, even · then easy running (RPE 2–3) for the rest of the session',0],'10K':['10 km time trial + easy long run','15′ warm-up · 10 km hard, even · then easy running (RPE 2–3) for the rest of the session',0],HM:['Half marathon (controlled long run)','Easy–steady, no all-out finish; not in weekly total',0],M:['RACE · '+p.raceName,`Even pacing from ${g}/km or slightly slower; not in weekly total`,0]},
  e=EV[w.tt||w.long],sun=w.tt?w.long:e?e[2]:w.long,s=split(w.min-sun,4),[tu,th]=quality(w,i),sx=w.ph==='Off-season'?{}:w.long==='M'?{Thu:' · Upper (optional, light)'}:w.ph==='Taper'?{Thu:' · Upper',Fri:' · Full Body (2 sets)'}:{Tue:' · Lower',Thu:' · Upper',Fri:' · Full Body'};
- return[['Mon','Recovery run',s[0],'RPE 1–2, slower is fine',0],['Tue',tu[0]+(sx.Tue||''),s[1],tu[1],tu[2]],['Wed','No run · mobility / isometrics','','',0],['Thu',th[0]+(sx.Thu||''),s[2],th[1],th[2]],['Fri','Recovery run'+(sx.Fri||''),s[3],'RPE 1–2',0],['Sat','Rest','','',0],
+ return[['Mon','Rest','','',0],['Tue',tu[0]+(sx.Tue||''),s[0],tu[1],tu[2]],['Wed','Recovery run',s[1],'RPE 1–2, slower is fine',0],['Thu','No run · mobility / isometrics'+(sx.Thu||''),'','',0],['Fri',th[0]+(sx.Fri||''),s[2],th[1],th[2]],['Sat','Recovery run',s[3],'RPE 1–2, keep it easy before Sunday',0],
   ['Sun',e?e[0]:'Long run'+(w.mp?' with MP':''),w.tt?sun:e?(e[2]?'≈'+e[2]:''):sun,e?e[1]:w.mp?`Easy, with ${w.mp} @ ${g}/km in the second half (optional stage; drop it if not recovered)`:'Easy aerobic, RPE 2–3',e?+(w.long!=='HM'):+!!w.mp]]}
 
 function cw(){const k=Math.floor(Math.round((new Date().setHours(0,0,0,0)-st0())/D)/7);return S.p.mode==='off'?(k%4+4)%4+1:Math.min(Math.max(k+1,1),P.length)}
